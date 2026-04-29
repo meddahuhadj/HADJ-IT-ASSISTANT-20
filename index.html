@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HADJ IT Assistant</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HADJ IT">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: system-ui, -apple-system, sans-serif; 
+      background: #0f172a; 
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .container { 
+      max-width: 1400px; 
+      margin: 0 auto; 
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 20px;
+    }
+    .main-panel {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+    }
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .chat-box {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      flex: 1;
+    }
+    .info-card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #334155;
+    }
+    .btn-primary {
+      background: #14b8a6;
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .btn-primary:hover { background: #0d9488; }
+    .mic-btn {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #14b8a6;
+      border: 3px solid #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feature-list {
+      text-align: left;
+      margin-top: 16px;
+      line-height: 1.8;
+    }
+    .feature-badge {
+      display: inline-block;
+      background: #334155;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin: 4px;
+    }
+    input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+    .send-btn {
+      background: #3b82f6;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-small {
+      background: #334155;
+      border: none;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="main-panel" style="position: relative;">
+      <div style="font-size: 64px; margin-bottom: 20px;">💻</div>
+      <p style="color: #94a3b8; max-width: 400px; line-height: 1.6;">
+        Cliquez sur le bouton ci-dessous pour démarrer l'assistant informatique avec IA vocale et visuelle
+      </p>
+      <button class="btn-primary" onclick="startAssistant()">
+        ▶ Démarrer l'Assistant
+      </button>
+      <button class="mic-btn" onclick="toggleMic()">🎤</button>
+    </div>
+    
+    <div class="side-panel">
+      <div class="chat-box">
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <input type="text" id="userInput" placeholder="Tapez votre question informatique...">
+          <button class="send-btn" onclick="sendMessage()">📤</button>
+        </div>
+        
+        <div class="header-actions">
+          <span style="flex: 1; font-weight: 600;">💬 HADJ IT Assistant</span>
+          <button class="btn-small" onclick="copyAll()">📋 Copier</button>
+          <button class="btn-small" onclick="clearAll()">🗑️ Supprimer</button>
+        </div>
+        
+        <div id="transcription" style="color: #64748b; font-style: italic; text-align: center; padding: 40px 0;">
+          La transcription de votre session apparaîtra ici...
+        </div>
+      </div>
+      
+      <div class="info-card">
+        <div style="color: #f59e0b; font-weight: 700; margin-bottom: 12px;">⚡ HADJ Electronics Assistant v7</div>
+        <div style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+          Assistant expert en électronique avec IA vocale et visuelle. Je peux vous aider avec :
+        </div>
+        <div class="feature-list">
+          <div>🔧 Composants passifs et actifs</div>
+          <div>Microcontrôleurs (STM32, ESP32, Arduino)</div>
+          <div>Électronique analogique et numérique</div>
+          <div>⚡ Alimentations et puissance</div>
+          <div>📡 Communications sans fil (BLE, Wi-Fi)</div>
+          <div>Conception de circuits et PCB</div>
+          <div>💻 Simulation et instruments</div>
+        </div>
+        <div style="margin-top: 16px;">
+          <span class="feature-badge">📷 Vision</span>
+          <span class="feature-badge">🎤 Vocal</span>
+          <span class="feature-badge">🧮 Calculs</span>
+          <span class="feature-badge">🔌 Série</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW error', err));
+      });
+    }
+
+    // App State
+    const state = {
+      transcriptions: [],
+      currentInput: '',
+      isListening: false
+    };
+
+    const date = new Date().toLocaleDateString('fr-FR');
+
+    // Functions
+    function startAssistant() {
+      showToast('Assistant démarré', 'success');
+    }
+
+    function toggleMic() {
+      state.isListening = !state.isListening;
+      showToast(state.isListening ? 'Micro activé' : 'Micro désactivé', 'info');
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      if (!input.value.trim()) return;
+      
+      state.transcriptions.push({ role: 'user', text: input.value });
+      updateTranscription();
+      input.value = '';
+      
+      // Simulate AI response
+      setTimeout(() => {
+        state.transcriptions.push({ role: 'assistant', text: 'Je traite votre demande...' });
+        updateTranscription();
+      }, 500);
+    }
+
+    function updateTranscription() {
+      const el = document.getElementById('transcription');
+      if (state.transcriptions.length === 0) {
+        el.innerHTML = '<div style="color: #64748b; font-style: italic;">La transcription de votre session apparaîtra ici...</div>';
+        return;
+      }
+      let html = '';
+      state.transcriptions.forEach(e => {
+        html += `<div style="margin-bottom: 12px; text-align: left;">
+          <strong>${e.role === 'user' ? 'Vous' : 'HADJ IT'}:</strong><br>
+          ${e.text}
+        </div>`;
+      });
+      el.innerHTML = html;
+    }
+
+    function formatConversation() {
+      const lines = ['=== HADJ IT Assistant ===', `Date: ${date}`, ''];
+      state.transcriptions.forEach(e => {
+        lines.push(`${e.role === 'user' ? 'Vous' : 'HADJ IT'}:`);
+        lines.push(e.text);
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    async function copyAll() {
+      if (!state.transcriptions.length) { 
+        showToast('Aucune conversation', 'error'); 
+        return; 
+      }
+      try {
+        await navigator.clipboard.writeText(formatConversation());
+        showToast('Conversation copiée', 'success');
+      } catch {
+        showToast('Erreur copie', 'error');
+      }
+    }
+
+    function clearAll() {
+      if (!state.transcriptions.length) { 
+        showToast('Aucune conversation', 'error'); 
+        return; 
+      }
+      state.transcriptions = [];
+      updateTranscription();
+      showToast('Conversation supprimée', 'success');
+    }
+
+    function showToast(msg, type) {
+      console.log(`[${type}] ${msg}`);
+    }
+
+    // Enter key to send
+    document.getElementById('userInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
